@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+
+    <!-- HEADER -->
+    <h2 class="text-2xl font-extrabold mb-8 flex items-center gap-2" style="color:#034001;">
+        <i class="fas fa-book"></i> Sustainable Food Resources
+    </h2>
+
+    <!-- FILTERS -->
+    <div class="bg-white rounded-2xl shadow-xl p-8 mb-9">
+        <h3 class="text-lg font-bold mb-4 flex items-center gap-2" style="color:#618C03;">
+            <i class="fas fa-filter icon-md" aria-hidden="true"></i> Filter Resources
+        </h3>
+        <form method="get" class="flex flex-col sm:flex-row gap-4">
+            <div class="flex-1">
+                <label class="block text-sm font-medium mb-1" style="color:#467302;">Category</label>
+                <select name="category">
+                    <option value="">All Categories</option>
+                    {% for value, label in categories %}
+                    <option value="{{ value }}" {% if current_category == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="flex-1">
+                <label class="block text-sm font-medium mb-1" style="color:#467302;">Type</label>
+                <select name="type">
+                    <option value="">All Types</option>
+                    {% for value, label in types %}
+                    <option value="{{ value }}" {% if current_type == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="flex items-end gap-2">
+                <button type="submit" class="btn-secondary">
+                    <i class="fas fa-filter" aria-hidden="true"></i>Apply Filters
+                </button>
+                <a href="{% url 'resources_list' %}" class="btn-outline px-4 py-2" aria-label="Clear filters">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- RESOURCES GRID -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-9">
+        {% for resource in resources %}
+        <div
+            class="bg-white rounded-2xl shadow-lg p-7 border-l-4 group border-[#97BF04] hover:shadow-2xl transition-all duration-200">
+            <div class="flex justify-between items-start mb-3 gap-2">
+                <span class="bg-[#97BF04] text-[#034001] text-xs px-2 py-1 rounded-full font-bold shadow-sm">
+                    {{ resource.get_category_display }}
+                </span>
+                <span class="bg-[#e8f3de] text-[#618C03] text-xs px-2 py-1 rounded-full font-semibold">
+                    {{ resource.get_resource_type_display }}
+                </span>
+            </div>
+            <h3 class="text-lg font-bold mb-2" style="color:#618C03;">{{ resource.title }}</h3>
+            <p class="text-[#467302] text-sm mb-5">{{ resource.description }}</p>
+            {% if resource.url %}
+            <a href="{{ resource.url }}" target="_blank"
+                class="inline-flex items-center gap-1 font-bold text-[#034001] hover:text-[#467302] transition">
+                <i class="fas fa-external-link-alt"></i> View Resource
+            </a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if not resources %}
+    <div class="text-center p-12 bg-white rounded-2xl shadow-xl">
+        <div class="mb-6">
+            <i class="fas fa-search text-6xl" style="color:#e6e8cf;" aria-hidden="true"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-2" style="color:#034001;">No resources found</h3>
+        <p class="text-lg mb-6" style="color:#618C03;">Try adjusting your filters to see more results.</p>
+        <a href="{% url 'resources_list' %}" class="btn-primary inline-flex">
+            <i class="fas fa-times" aria-hidden="true"></i>
+            Clear Filters
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

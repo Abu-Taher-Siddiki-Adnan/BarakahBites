@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-8 px-4">
+    <!-- Header Section -->
+    <div class="text-center mb-12">
+        <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-yellow-100 mb-4">
+            <i class="fas fa-shopping-cart text-3xl" style="color: #ca8a04;"></i>
+        </div>
+        <h1 class="text-4xl font-bold mb-4" style="color: #034001;">
+            Shopping List
+        </h1>
+        <p class="text-lg" style="color: #467302;">
+            Your personalized grocery planning assistant
+        </p>
+    </div>
+
+    <!-- Under Development Card -->
+    <div class="card text-center max-w-2xl mx-auto">
+        <div class="mb-6">
+            <i class="fas fa-tools text-6xl mb-4" style="color: #97BF04;"></i>
+        </div>
+        
+        <h2 class="text-2xl font-bold mb-4" style="color: #034001;">
+            Feature Coming Soon!
+        </h2>
+        
+        <p class="text-lg mb-6" style="color: #467302;">
+            We're working hard to bring you an intelligent shopping list feature that will:
+        </p>
+
+        <!-- Feature List -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+            <div class="flex items-start space-x-3 p-4 rounded-lg bg-green-50">
+                <i class="fas fa-robot text-lg mt-1" style="color: #97BF04;"></i>
+                <div>
+                    <h3 class="font-semibold" style="color: #034001;">AI-Powered Suggestions</h3>
+                    <p class="text-sm" style="color: #467302;">Smart recommendations based on your meal plans</p>
+                </div>
+            </div>
+            
+            <div class="flex items-start space-x-3 p-4 rounded-lg bg-green-50">
+                <i class="fas fa-receipt text-lg mt-1" style="color: #97BF04;"></i>
+                <div>
+                    <h3 class="font-semibold" style="color: #034001;">Budget Optimization</h3>
+                    <p class="text-sm" style="color: #467302;">Cost-effective shopping within your budget</p>
+                </div>
+            </div>
+            
+            <div class="flex items-start space-x-3 p-4 rounded-lg bg-green-50">
+                <i class="fas fa-store text-lg mt-1" style="color: #97BF04;"></i>
+                <div>
+                    <h3 class="font-semibold" style="color: #034001;">Store Integration</h3>
+                    <p class="text-sm" style="color: #467302;">Find best prices across local stores</p>
+                </div>
+            </div>
+            
+            <div class="flex items-start space-x-3 p-4 rounded-lg bg-green-50">
+                <i class="fas fa-mobile-alt text-lg mt-1" style="color: #97BF04;"></i>
+                <div>
+                    <h3 class="font-semibold" style="color: #034001;">Mobile Friendly</h3>
+                    <p class="text-sm" style="color: #467302;">Take your list shopping with our mobile app</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Section -->
+        <div class="mb-8">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-sm font-medium" style="color: #034001;">Development Progress</span>
+                <span class="text-sm font-medium" style="color: #034001;">65%</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-3">
+                <div class="bg-green-600 h-3 rounded-full" style="width: 65%; background-color: #97BF04;"></div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="{% url 'dashboard' %}" class="btn-primary">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Back to Dashboard
+            </a>
+            <button onclick="showNotification()" class="btn-outline">
+                <i class="fas fa-bell mr-2"></i>
+                Notify Me When Ready
+            </button>
+        </div>
+
+    </div>
+
+    <!-- What to Expect Section -->
+    <div class="mt-12 text-center">
+        <h3 class="text-xl font-bold mb-6" style="color: #034001;">What to Expect</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="p-6 rounded-lg bg-white shadow-sm border border-gray-100">
+                <i class="fas fa-brain text-3xl mb-4" style="color: #97BF04;"></i>
+                <h4 class="font-bold mb-2" style="color: #034001;">Smart Inventory Sync</h4>
+                <p class="text-sm" style="color: #467302;">Automatically syncs with your food inventory to suggest what you need</p>
+            </div>
+            <div class="p-6 rounded-lg bg-white shadow-sm border border-gray-100">
+                <i class="fas fa-chart-line text-3xl mb-4" style="color: #97BF04;"></i>
+                <h4 class="font-bold mb-2" style="color: #034001;">Price Tracking</h4>
+                <p class="text-sm" style="color: #467302;">Track prices and get alerts for best buying times</p>
+            </div>
+            <div class="p-6 rounded-lg bg-white shadow-sm border border-gray-100">
+                <i class="fas fa-seedling text-3xl mb-4" style="color: #97BF04;"></i>
+                <h4 class="font-bold mb-2" style="color: #034001;">Seasonal Suggestions</h4>
+                <p class="text-sm" style="color: #467302;">Get recommendations based on seasonal produce for maximum barakah</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript for Notification -->
+<script>
+function showNotification() {
+    // Check if toast function exists (from base template)
+    if (typeof showToast === 'function') {
+        showToast('We\'ll notify you when the Shopping List feature is ready!', 'info');
+    } else {
+        // Fallback alert
+        alert('We\'ll notify you when the Shopping List feature is ready!');
+    }
+    
+    // You can add actual notification subscription logic here later
+    console.log('Notification subscription requested');
+}
+</script>
+
+<style>
+.card {
+    background: white;
+    border-radius: 1rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+                0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    padding: 2rem;
+    transition: all 0.2s ease;
+}
+
+.card:hover {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+                0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    transform: translateY(-2px);
+}
+
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.75rem;
+    background-color: #034001;
+    color: white;
+    font-weight: 700;
+    border-radius: 0.75rem;
+    border: none;
+    box-shadow: 0 4px 6px -1px rgba(3, 64, 1, 0.2);
+    transition: all 0.2s ease;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.btn-primary:hover {
+    background-color: #467302;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px -2px rgba(3, 64, 1, 0.3);
+}
+
+.btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.75rem;
+    background-color: transparent;
+    color: #034001;
+    font-weight: 700;
+    border-radius: 0.75rem;
+    border: 2px solid #034001;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.btn-outline:hover {
+    background-color: #034001;
+    color: white;
+}
+</style>
+{% endblock %}

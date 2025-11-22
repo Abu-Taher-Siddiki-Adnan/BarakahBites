@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="max-w-4xl mx-auto">
+
+    <!-- HEADER -->
+    <h2 class="text-2xl font-extrabold mb-7 flex items-center gap-2" style="color:#034001;">
+        <i class="fas fa-boxes"></i>
+        Your Food Inventory
+    </h2>
+
+    <!-- ADD INVENTORY CARD -->
+    <div id="form" class="bg-white rounded-2xl shadow-2xl p-8 mb-10">
+        <h3 class="text-xl font-bold mb-5 flex items-center gap-2" style="color:#618C03;">
+            <i class="fas fa-plus-circle icon-md" aria-hidden="true"></i>
+            Add New Item to Inventory
+        </h3>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="mb-5">
+                <label for="{{ field.id_for_label }}" class="block text-[#467302] text-sm font-bold mb-2">
+                    {{ field.label }}
+                    {% if field.field.required %}<span class="text-red-500" aria-label="required">*</span>{% endif %}
+                </label>
+                {{ field }}
+                {% if field.help_text %}
+                <p class="text-xs mt-1" style="color:#618C03;">{{ field.help_text }}</p>
+                {% endif %}
+                {% for error in field.errors %}
+                <div class="error-message">
+                    <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+                    <span>{{ error }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn-primary">
+                <i class="fas fa-plus" aria-hidden="true"></i>Add to Inventory
+            </button>
+        </form>
+    </div>
+
+    <!-- FILTER FORM CARD -->
+    <div class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+        <h3 class="text-lg font-bold mb-4" style="color:#618C03;">
+            <i class="fas fa-filter icon-md" aria-hidden="true"></i> Filter Inventory
+        </h3>
+        <form method="get" class="flex flex-col sm:flex-row gap-4">
+            <div class="flex-1">
+                <label class="block text-sm font-medium mb-1" style="color:#467302;">Category</label>
+                <select name="category">
+                    <option value="">All Categories</option>
+                    {% for value, label in categories %}
+                    <option value="{{ value }}" {% if current_category == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="flex-1">
+                <label class="block text-sm font-medium mb-1" style="color:#467302;">Expiry Status</label>
+                <select name="expiry">
+                    <option value="">All Items</option>
+                    <option value="expiring_soon" {% if current_expiry_filter == 'expiring_soon' %}selected{% endif %}>
+                        Expiring Soon (≤3 days)</option>
+                    <option value="expired" {% if current_expiry_filter == 'expired' %}selected{% endif %}>Expired
+                    </option>
+                </select>
+            </div>
+            <div class="flex items-end gap-2">
+                <button type="submit" class="btn-secondary">
+                    <i class="fas fa-filter" aria-hidden="true"></i>Apply Filters
+                </button>
+                <a href="{% url 'inventory_list' %}" class="btn-outline px-4 py-2" aria-label="Clear filters">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+    
+    <!-- INVENTORY TABLE CARD -->
+    <div class="bg-white rounded-2xl shadow-xl p-8">
+        <h3 class="text-xl font-bold mb-5 flex items-center gap-2" style="color:#618C03;">
+            <i class="fas fa-clipboard-list"></i>
+            Current Inventory
+        </h3>
+        {% if inventory_items %}
+        <!-- Desktop Table View -->
+        <div class="hidden md:block overflow-x-auto rounded-lg border border-[#97BF04]">
+            <table class="min-w-full table-auto text-sm">
+                <thead>
+                    <tr class="bg-[#f7faec] text-[#034001] uppercase text-xs">
+                        <th class="px-4 py-3 text-left font-bold">Food Item</th>
+                        <th class="px-4 py-3 text-left font-bold">Category</th>
+                        <th class="px-4 py-3 text-left font-bold">Quantity</th>
+                        <th class="px-4 py-3 text-left font-bold">Added Date</th>
+                        <th class="px-4 py-3 text-left font-bold">Expiry Date</th>
+                        <th class="px-4 py-3 text-left font-bold">Unit Cost</th>
+                        <th class="px-4 py-3 text-left font-bold">Total Value</th>
+                        <th class="px-4 py-3 text-left font-bold">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in inventory_items %}
+                    <tr class="border-b border-[#e8f3de] group hover:bg-[#f7faec] transition">
+                        <td class="px-4 py-3 font-semibold" style="color:#034001;">{{ item.food_item.name }}</td>
+                        <td class="px-4 py-3">
+                            <span class="bg-[#97BF04] text-[#034001] text-xs px-2 py-1 rounded font-semibold shadow-sm">
+                                {{ item.food_item.get_category_display }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3">{{ item.quantity }}</td>
+                        <td class="px-4 py-3">{{ item.added_date }}</td>
+                        <td class="px-4 py-3">{{ item.expiry_date|default:"Not set" }}</td>
+                        <td class="px-4 py-3">${{ item.food_item.cost_per_unit }}</td>
+                        <td class="px-4 py-3 font-semibold">${{ item.total_value|floatformat:2 }}</td>
+                        <td class="px-4 py-3">
+                            <a href="{% url 'delete_inventory_item' item.id %}" class="btn-danger"
+                                onclick="return confirm('Are you sure you want to remove this item?')">
+                                <i class="fas fa-trash" aria-hidden="true"></i>Remove
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Mobile Card View -->
+        <div class="md:hidden space-y-4">
+            {% for item in inventory_items %}
+            <div class="bg-white rounded-xl p-4 shadow border-l-4 border-[#97BF04]">
+                <div class="flex justify-between items-start mb-2">
+                    <h4 class="font-bold text-[#034001]">{{ item.food_item.name }}</h4>
+                    <span class="bg-[#97BF04] text-[#034001] text-xs px-2 py-1 rounded">{{
+                        item.food_item.get_category_display }}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-sm mb-3">
+                    <div><span class="text-[#618C03] font-medium">Quantity:</span> {{ item.quantity }}</div>
+                    <div><span class="text-[#618C03] font-medium">Unit Cost:</span> ${{ item.food_item.cost_per_unit }}
+                    </div>
+                    <div><span class="text-[#618C03] font-medium">Added:</span> {{ item.added_date }}</div>
+                    <div><span class="text-[#618C03] font-medium">Expires:</span> {{ item.expiry_date|default:"Not set"
+                        }}</div>
+                    <div class="col-span-2"><span class="text-[#618C03] font-medium">Total Value:</span> <span
+                            class="font-bold text-[#034001]">${{ item.total_value|floatformat:2 }}</span></div>
+                </div>
+                <a href="{% url 'delete_inventory_item' item.id %}" class="btn-danger text-sm"
+                    onclick="return confirm('Are you sure you want to remove this item?')">
+                    <i class="fas fa-trash" aria-hidden="true"></i>Remove
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-16 px-4">
+            <div class="max-w-md mx-auto">
+                <div class="mb-6">
+                    <i class="fas fa-boxes text-6xl" style="color:#e6e8cf;" aria-hidden="true"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2" style="color:#034001;">Your inventory is empty</h3>
+                <p class="text-[#618C03] mb-6">Get started by adding your first item to track your food inventory.</p>
+                <a href="#form" class="btn-primary inline-flex">
+                    <i class="fas fa-plus" aria-hidden="true"></i>
+                    Add Your First Item
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

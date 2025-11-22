@@ -1,0 +1,10 @@
+Django
+djangorestframework
+Pillow
+reportlab
+qrcode
+django-crispy-forms
+crispy-tailwind
+dotenv
+requests
+openai

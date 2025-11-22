@@ -1,0 +1,42 @@
+add_household_member.html:
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <h2 class="text-2xl font-bold text-green-800 mb-6">
+        <i class="fas fa-user-plus mr-2"></i>Add Household Member
+    </h2>
+    
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <form method="post">
+            {% csrf_token %}
+            
+            {% for field in form %}
+            <div class="mb-4">
+                <label class="block text-gray-700 text-sm font-bold mb-2" for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+                {{ field }}
+                {% if field.help_text %}
+                <p class="text-xs text-gray-600 mt-1">{{ field.help_text }}</p>
+                {% endif %}
+                {% for error in field.errors %}
+                <p class="text-red-500 text-xs mt-1">{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endfor %}
+            
+            <div class="flex space-x-4">
+                <button type="submit" 
+                        class="bg-green-700 text-white px-6 py-2 rounded-lg hover:bg-green-800 transition duration-200">
+                    <i class="fas fa-save mr-2"></i>Save Member
+                </button>
+                <a href="{% url 'profile' %}" 
+                   class="bg-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-400 transition duration-200">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

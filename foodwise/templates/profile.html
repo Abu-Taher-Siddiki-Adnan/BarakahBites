@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <!-- Add this at the top of the profile content -->
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold text-[#034001]">
+            <i class="fas fa-user mr-2"></i>Your Profile
+        </h2>
+        <a href="{% url 'edit_profile' %}" class="bg-[#034001] text-white px-4 py-2 rounded-lg hover:bg-[#467302]">
+            <i class="fas fa-edit mr-2"></i>Edit Profile
+        </a>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <h3 class="text-lg font-semibold text-[#034001] mb-4">Personal Information</h3>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600">Full Name</label>
+                        <p class="text-gray-800">{{ user.get_full_name|default:"Not set" }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600">Email</label>
+                        <p class="text-gray-800">{{ user.email }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600">Location</label>
+                        <p class="text-gray-800">{{ user.location|default:"Not set" }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-lg font-semibold text-[#034001] mb-4">Food Preferences</h3>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600">Household Size</label>
+                        <p class="text-gray-800">{{ user.get_household_size_display }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600">Dietary Preferences</label>
+                        <p class="text-gray-800">{{ user.get_dietary_preferences_display }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600">Weekly Budget</label>
+                        <p class="text-gray-800">${{ user.budget_range }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8 pt-6 border-t">
+            <h3 class="text-lg font-semibold text-[#034001] mb-4">Quick Stats</h3>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="text-center p-4 bg-[#e8f3de] rounded-lg">
+                    <p class="text-2xl font-bold text-[#034001]">{{ user.userfoodlog_set.count }}</p>
+                    <p class="text-sm text-gray-600">Food Logs</p>
+                </div>
+                <div class="text-center p-4 bg-[#e8f3de] rounded-lg">
+                    <p class="text-2xl font-bold text-[#034001]">{{ user.inventory_set.count }}</p>
+                    <p class="text-sm text-gray-600">Inventory Items</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add this section to the profile template -->
+<div class="mt-8 pt-6 border-t">
+    <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-semibold text-[#034001]">Household Members</h3>
+        <a href="{% url 'add_household_member' %}"
+            class="bg-[#034001] text-white px-4 py-2 rounded-lg hover:bg-[#467302]">
+            <i class="fas fa-user-plus mr-2"></i>Add Member
+        </a>
+    </div>
+
+    {% if household_members %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for member in household_members %}
+        <div class="bg-white rounded-lg shadow-lg p-4 border-l-4 border-[#97bf04]">
+            <div class="flex justify-between items-start mb-2">
+                <h4 class="font-semibold text-[#034001]">{{ member.name }}</h4>
+                <div class="flex space-x-2">
+                    <a href="{% url 'edit_household_member' member.id %}" class="text-[#467302] hover:text-[#034001]">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="{% url 'delete_household_member' member.id %}" class="text-[#e53e3e] hover:text-[#c53030]"
+                        onclick="return confirm('Are you sure you want to remove {{ member.name }}?')">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="space-y-1 text-sm text-gray-600">
+                <div class="flex justify-between">
+                    <span>Age:</span>
+                    <span class="font-medium">{{ member.age }} years</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Gender:</span>
+                    <span class="font-medium">{{ member.get_gender_display }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Height:</span>
+                    <span class="font-medium">{{ member.height }} cm</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Weight:</span>
+                    <span class="font-medium">{{ member.weight }} kg</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>BMI:</span>
+                    <span class="font-medium {{ member.bmi_category|slugify }}-bmi">{{ member.bmi|default:"-" }} ({{ member.bmi_category|default:"-" }})</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Daily Calories:</span>
+                    <span class="font-medium">{{ member.daily_calorie_needs }} kcal</span>
+                </div>
+            </div>
+
+            <div class="mt-3 pt-2 border-t">
+                <a href="{% url 'generate_meal_plan' member.id %}"
+                    class="w-full bg-[#034001] text-white py-2 rounded-lg hover:bg-[#467302] transition duration-200 flex items-center justify-center">
+                    <i class="fas fa-robot mr-2"></i>Generate Meal Plan
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-8 bg-gray-50 rounded-lg">
+        <i class="fas fa-users text-gray-400 text-4xl mb-4"></i>
+        <p class="text-gray-600">No household members added yet.</p>
+        <p class="text-sm text-gray-500 mt-1">Add family members to track their health and nutrition.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

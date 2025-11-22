@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Barakah Bites | Sustainable Food Management{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <style>
+    /* CSS Custom Properties */
+    :root {
+      --color-primary: #034001;
+      --color-primary-dark: #022601;
+      --color-secondary: #97bf04;
+      --color-accent: #467302;
+      --color-accent-light: #618c03;
+      --color-background: #f7faec;
+      --color-background-light: #e8f3de;
+      --color-text: #034001;
+      --color-text-light: #467302;
+      --color-error: #e53e3e;
+      --color-error-dark: #c53030;
+      --color-success: #97bf04;
+      --color-border: #97bf04;
+      --color-border-light: #e8f3de;
+    }
+
+    /* Navigation Styles */
+    .nav-bg {
+      background: var(--color-primary);
+    }
+
+    .nav-accent {
+      color: var(--color-secondary);
+    }
+
+    .nav-border {
+      border-color: var(--color-secondary);
+    }
+
+    .nav-hover:hover,
+    .nav-active {
+      color: white !important;
+    }
+
+    /* Make icons white on hover for navbar links */
+    nav a:hover i,
+    nav a:hover svg,
+    .nav-hover:hover i,
+    .nav-hover:hover svg {
+      color: white !important;
+    }
+
+    /* Ensure text is white on hover in mobile menu */
+    #nav-menu a:hover {
+      color: white !important;
+    }
+
+    #nav-menu a:hover i {
+      color: white !important;
+    }
+
+    .nav-btn:hover {
+      background: var(--color-accent) !important;
+    }
+
+    .hamburgerbar {
+      background: var(--color-secondary);
+      height: 3px;
+      border-radius: 2px;
+      transition: all 0.3s ease;
+    }
+
+    /* Hamburger animation */
+    .hamburger-active span:nth-child(1) {
+      transform: rotate(45deg) translate(6px, 6px);
+    }
+
+    .hamburger-active span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .hamburger-active span:nth-child(3) {
+      transform: rotate(-45deg) translate(6px, -6px);
+    }
+
+    /* Screen Reader Only */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border-width: 0;
+    }
+
+    .sr-only:focus {
+      position: static;
+      width: auto;
+      height: auto;
+      padding: 0.5rem 1rem;
+      margin: 0;
+      overflow: visible;
+      clip: auto;
+      white-space: normal;
+      background: var(--color-primary);
+      color: white;
+      border-radius: 0.5rem;
+      z-index: 50;
+    }
+
+    /* Consistent Form Field Styling */
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    input[type="file"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 2px solid var(--color-border);
+      border-radius: 0.5rem;
+      background-color: var(--color-background);
+      color: var(--color-text);
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      box-sizing: border-box;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(3, 64, 1, 0.1);
+      background-color: #ffffff;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--color-accent-light);
+      opacity: 0.6;
+    }
+
+    /* File Input Styling */
+    input[type="file"] {
+      padding: 0.5rem;
+      cursor: pointer;
+    }
+
+    input[type="file"]::file-selector-button {
+      padding: 0.5rem 1rem;
+      background-color: var(--color-secondary);
+      color: var(--color-primary);
+      border: none;
+      border-radius: 0.375rem;
+      font-weight: 600;
+      margin-right: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    input[type="file"]::file-selector-button:hover {
+      background-color: var(--color-accent);
+      color: white;
+    }
+
+    /* Error Message Styling */
+    .error-message,
+    .field-error {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem;
+      margin-top: 0.5rem;
+      background-color: #fee;
+      border-left: 4px solid var(--color-error);
+      border-radius: 0.375rem;
+      color: var(--color-error-dark);
+      font-size: 0.875rem;
+    }
+
+    input.error,
+    textarea.error,
+    select.error {
+      border-color: var(--color-error);
+      background-color: #fee;
+    }
+
+    input.valid,
+    textarea.valid,
+    select.valid {
+      border-color: var(--color-success);
+    }
+
+    /* Button Styles */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.75rem;
+      background-color: var(--color-primary);
+      color: white;
+      font-weight: 700;
+      border-radius: 0.75rem;
+      border: none;
+      box-shadow: 0 4px 6px -1px rgba(3, 64, 1, 0.2);
+      transition: all 0.2s ease;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--color-accent);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px -2px rgba(3, 64, 1, 0.3);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary:focus {
+      outline: 2px solid var(--color-secondary);
+      outline-offset: 2px;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.75rem;
+      background-color: var(--color-secondary);
+      color: var(--color-primary);
+      font-weight: 700;
+      border-radius: 0.75rem;
+      border: 2px solid var(--color-secondary);
+      transition: all 0.2s ease;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--color-accent);
+      color: white;
+      border-color: var(--color-accent);
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.75rem;
+      background-color: transparent;
+      color: var(--color-primary);
+      font-weight: 700;
+      border-radius: 0.75rem;
+      border: 2px solid var(--color-primary);
+      transition: all 0.2s ease;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-outline:hover {
+      background-color: var(--color-primary);
+      color: white;
+    }
+
+    .btn-danger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background-color: var(--color-error);
+      color: white;
+      font-weight: 600;
+      border-radius: 0.5rem;
+      border: none;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-danger:hover {
+      background-color: var(--color-error-dark);
+      color: white;
+    }
+
+    /* Card Styles */
+    .card {
+      background: white;
+      border-radius: 1rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+        0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      padding: 2rem;
+      transition: all 0.2s ease;
+    }
+
+    .card:hover {
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+        0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      transform: translateY(-2px);
+    }
+
+    .card-elevated {
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+        0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-bordered {
+      border: 2px solid var(--color-border-light);
+      border-left: 4px solid var(--color-secondary);
+    }
+
+    /* Loading Overlay */
+    #loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #loading-overlay.show {
+      display: flex;
+    }
+
+    .spinner {
+      border: 4px solid var(--color-border-light);
+      border-top: 4px solid var(--color-secondary);
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Toast Animations */
+    @keyframes slide-in {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes slide-out {
+      from {
+        transform: translateX(0);
+        opacity: 1;
+      }
+
+      to {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+    }
+
+    .toast {
+      animation: slide-in 0.3s ease-out;
+    }
+
+    .toast.removing {
+      animation: slide-out 0.3s ease-out;
+    }
+
+    /* Icon Sizes */
+    .icon-sm {
+      font-size: 1rem;
+    }
+
+    .icon-md {
+      font-size: 1.5rem;
+    }
+
+    .icon-lg {
+      font-size: 2rem;
+    }
+
+    .icon-xl {
+      font-size: 2.5rem;
+    }
+
+    /* Section Spacing */
+    .section-spacing {
+      margin-bottom: 2.5rem;
+    }
+
+    /* Food category utility classes (used across UI for category chips/cards) */
+    .bg-fruit-100 {
+      background-color: #f0f9f0;
+    }
+
+    .text-fruit-800 {
+      color: #166534;
+    }
+
+    .bg-vegetable-100 {
+      background-color: #f0fdf4;
+    }
+
+    .text-vegetable-800 {
+      color: #15803d;
+    }
+
+    .bg-dairy-100 {
+      background-color: #f0f9ff;
+    }
+
+    .text-dairy-800 {
+      color: #1e40af;
+    }
+
+    .bg-meat-100 {
+      background-color: #fef2f2;
+    }
+
+    .text-meat-800 {
+      color: #dc2626;
+    }
+
+    .bg-grain-100 {
+      background-color: #fefce8;
+    }
+
+    .text-grain-800 {
+      color: #ca8a04;
+    }
+
+    .bg-beverage-100 {
+      background-color: #f0fdfa;
+    }
+
+    .text-beverage-800 {
+      color: #0f766e;
+    }
+
+    .bg-snack-100 {
+      background-color: #faf5ff;
+    }
+
+    .text-snack-800 {
+      color: #7c3aed;
+    }
+
+    .bg-other-100 {
+      background-color: #f8fafc;
+    }
+
+    .text-other-800 {
+      color: #475569;
+    }
+
+    @media (max-width: 768px) {
+      .section-spacing {
+        margin-bottom: 1.5rem;
+      }
+
+      .card {
+        padding: 1.5rem;
+      }
+    }
+
+    /* Typography */
+    h1 {
+      font-size: 2.25rem;
+      font-weight: 800;
+    }
+
+    h2 {
+      font-size: 1.875rem;
+      font-weight: 700;
+    }
+
+    h3 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    h4 {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body class="bg-[#f7faec] min-h-screen flex flex-col">
+  <!-- Skip to main content for screen readers -->
+  <a href="#main-content"
+    class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#034001] focus:text-white focus:rounded-lg">
+    Skip to main content
+  </a>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay">
+    <div class="bg-white rounded-xl p-8 flex flex-col items-center gap-4 shadow-2xl">
+      <div class="spinner"></div>
+      <p class="text-[#034001] font-semibold">Loading...</p>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Navbar -->
+  <nav class="nav-bg text-white shadow-md sticky top-0 z-40" role="navigation" aria-label="Main navigation">
+    <div class="container mx-auto flex justify-between items-center px-4 py-3 relative">
+      <a href="{% url 'dashboard' %}"
+        class="flex items-center text-xl font-extrabold tracking-tight gap-2 transition-all duration-150 hover:text-[#97BF04] rounded">
+        <i class="fas fa-leaf" aria-hidden="true"></i>
+        <span style="letter-spacing: 0.01em">Barakah Bites</span>
+      </a>
+
+      <!-- Hamburger (mobile) -->
+      <button id="nav-toggle"
+        class="md:hidden flex flex-col gap-1.5 p-2 rounded focus:outline-none focus:ring-2 focus:ring-[#97BF04] transition-all duration-200 hover:bg-[#618C0312]"
+        aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu">
+        <span class="hamburgerbar w-7"></span>
+        <span class="hamburgerbar w-7"></span>
+        <span class="hamburgerbar w-7"></span>
+      </button>
+
+      <!-- Links -->
+      <div id="nav-menu"
+        class="hidden md:flex md:items-center md:gap-2 absolute md:relative top-full md:top-auto left-0 w-full md:w-auto bg-[#034001] md:bg-transparent py-3 md:py-0 px-4 md:px-0 z-30 shadow-lg md:shadow-none"
+        role="menu" aria-label="Navigation menu">
+        {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}"
+          class="block px-4 py-2 rounded transition-all duration-150 hover:bg-[#618C03] hover:text-white md:bg-transparent nav-hover focus:outline-none focus:ring-2 focus:ring-[#97BF04] {% if request.resolver_match.url_name == 'dashboard' %}bg-[#618C03] text-white{% endif %}"
+          role="menuitem">
+          <i class="fas fa-tachometer-alt mr-2 hover:text-white" aria-hidden="true"></i>Dashboard
+        </a>
+        <a href="{% url 'food_log' %}"
+          class="block px-4 py-2 rounded transition-all duration-150 hover:bg-[#618C03] hover:text-white nav-hover focus:outline-none focus:ring-2 focus:ring-[#97BF04] {% if request.resolver_match.url_name == 'food_log' %}bg-[#618C03] text-white{% endif %}"
+          role="menuitem">
+          <i class="fas fa-utensils mr-2 hover:text-white" aria-hidden="true"></i>Log Food
+        </a>
+        <a href="{% url 'inventory_list' %}"
+          class="block px-4 py-2 rounded transition-all duration-150 hover:bg-[#618C03] hover:text-white nav-hover focus:outline-none focus:ring-2 focus:ring-[#97BF04] {% if 'inventory' in request.resolver_match.url_name %}bg-[#618C03] text-white{% endif %}"
+          role="menuitem">
+          <i class="fas fa-boxes mr-2 hover:text-white" aria-hidden="true"></i>Inventory
+        </a>
+        <a href="{% url 'resources_list' %}"
+          class="block px-4 py-2 rounded transition-all duration-150 hover:bg-[#618C03] hover:text-white nav-hover focus:outline-none focus:ring-2 focus:ring-[#97BF04] {% if 'resources' in request.resolver_match.url_name %}bg-[#618C03] text-white{% endif %}"
+          role="menuitem">
+          <i class="fas fa-book mr-2 hover:text-white" aria-hidden="true"></i>Resources
+        </a>
+
+        <!-- AI Tools dropdown -->
+        <div class="relative nav-ai-group group">
+          <div class="flex items-center">
+            <button
+              class="flex items-center px-4 py-2 rounded transition-all duration-150 hover:bg-[#618C03] hover:text-white nav-hover focus:outline-none focus:ring-2 focus:ring-[#97BF04] cursor-pointer">
+              <i class="fas fa-robot mr-2" aria-hidden="true"></i>
+              AI Tools
+              <i class="fas fa-caret-down ml-1"></i>
+            </button>
+          </div>
+          <div
+            class="absolute hidden group-hover:block bg-white text-black mt-2 rounded shadow-lg w-48 z-50 right-0 border border-gray-200">
+            <a href="{% url 'image_upload' %}"
+              class="block px-4 py-2 hover:bg-[#97BF04] hover:text-white transition duration-200 border-b border-gray-100">
+              <i class="fas fa-camera mr-2"></i>AI Scanner
+            </a>
+            <a href="{% url 'alerts_dashboard' %}"
+              class="block px-4 py-2 hover:bg-[#97BF04] hover:text-white transition duration-200 border-b border-gray-100">
+              <i class="fas fa-bell mr-2"></i>Smart Alerts
+            </a>
+            <a href="{% url 'profile' %}"
+              class="block px-4 py-2 hover:bg-[#97BF04] hover:text-white transition duration-200 border-b border-gray-100">
+              <i class="fas fa-calendar mr-2"></i>Meal Planning
+            </a>
+            <a href="{% url 'shopping_list' %}"
+              class="block px-4 py-2 hover:bg-[#97BF04] hover:text-white transition duration-200">
+              <i class="fas fa-shopping-cart mr-2"></i>Shopping List
+            </a>
+          </div>
+        </div>
+
+        <a href="{% url 'profile' %}"
+          class="block px-4 py-2 rounded transition-all duration-150 hover:bg-[#618C03] hover:text-white nav-hover focus:outline-none focus:ring-2 focus:ring-[#97BF04] {% if 'profile' in request.resolver_match.url_name %}bg-[#618C03] text-white{% endif %}"
+          role="menuitem">
+          <i class="fas fa-user mr-2 hover:text-white" aria-hidden="true"></i>Profile
+        </a>
+
+        <!-- Logout Form -->
+        <form method="post" action="{% url 'logout' %}" class="inline md:inline ml-2">
+          {% csrf_token %}
+          <button type="submit"
+            class="btn-danger font-bold px-4 py-2 ml-0 mt-2 md:mt-0 md:ml-2 w-full md:w-auto text-center"
+            aria-label="Logout">
+            <i class="fas fa-sign-out-alt mr-2" aria-hidden="true"></i>Logout
+          </button>
+        </form>
+        {% else %}
+        <a href="{% url 'login' %}"
+          class="block px-4 py-2 rounded transition-all duration-150 hover:bg-[#618C03] hover:text-white md:bg-transparent nav-hover font-semibold focus:outline-none focus:ring-2 focus:ring-[#97BF04] {% if request.resolver_match.url_name == 'login' %}bg-[#618C03] text-white{% endif %}"
+          role="menuitem"><i class="fas fa-sign-in-alt mr-2" aria-hidden="true"></i>Login</a>
+        <a href="{% url 'register' %}"
+          class="btn-secondary px-5 py-2 ml-0 mt-2 md:mt-0 md:ml-2 w-full md:w-auto text-center" role="menuitem"><i
+            class="fas fa-user-plus mr-2" aria-hidden="true"></i>Register</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <!-- Messages/Notifications -->
+  {% if messages %}
+  <div class="container mx-auto mt-4 px-4">
+    {% for message in messages %}
+    <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mb-4" role="alert">
+      <span class="block sm:inline">{{ message }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Main Content -->
+  <main id="main-content" class="flex-grow container mx-auto px-4 py-8">
+    {% block content %}
+    {% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="nav-bg text-white text-center p-6 mt-auto" role="contentinfo">
+    <div class="container mx-auto">
+      <p class="text-lg mb-2">"Eat from the good things We have provided for you." – Quran 2:172</p>
+      <p class="text-sm opacity-80">Barakah Bites - Reducing Food Waste, One Meal at a Time</p>
+    </div>
+  </footer>
+
+  <!-- JavaScript -->
+  <script>
+    // Toast Notification System
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      const bgColor = type === 'success' ? '#97BF04' : type === 'error' ? '#e53e3e' : '#034001';
+      const icon = type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+
+      toast.className = 'toast bg-white rounded-lg shadow-2xl p-4 flex items-center gap-3 min-w-[300px] max-w-md';
+      toast.style.borderLeft = '4px solid ' + bgColor;
+      toast.setAttribute('role', 'alert');
+      toast.innerHTML = `
+              <i class="fas ${icon} text-xl" style="color: ${bgColor};" aria-hidden="true"></i>
+              <p class="flex-1 text-[#034001] font-medium">${message}</p>
+              <button onclick="this.parentElement.remove()" class="text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-400 rounded" aria-label="Close notification">
+                  <i class="fas fa-times" aria-hidden="true"></i>
+              </button>
+          `;
+
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('removing');
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    // Loading Overlay
+    function showLoading() {
+      const overlay = document.getElementById('loading-overlay');
+      if (overlay) overlay.classList.add('show');
+    }
+
+    function hideLoading() {
+      const overlay = document.getElementById('loading-overlay');
+      if (overlay) overlay.classList.remove('show');
+    }
+
+    // Form Submission Loading
+    document.addEventListener('DOMContentLoaded', function () {
+      const forms = document.querySelectorAll('form');
+      forms.forEach(form => {
+        form.addEventListener('submit', function (e) {
+          // Only show loading for non-file uploads or if form is valid
+          if (!form.querySelector('input[type="file"]') || form.checkValidity()) {
+            showLoading();
+          }
+        });
+      });
+    });
+
+    // Hamburger Menu with ARIA - FIXED VERSION
+    const navToggle = document.getElementById('nav-toggle');
+    const navMenu = document.getElementById('nav-menu');
+
+    if (navToggle && navMenu) {
+      navToggle.addEventListener('click', function () {
+        const isExpanded = this.getAttribute('aria-expanded') === 'true';
+
+        if (navMenu.classList.contains('hidden')) {
+          // Open menu
+          navMenu.classList.remove('hidden');
+          navMenu.classList.add('flex', 'flex-col', 'md:flex', 'md:flex-row');
+          this.setAttribute('aria-expanded', 'true');
+          this.classList.add('hamburger-active');
+        } else {
+          // Close menu
+          navMenu.classList.add('hidden');
+          navMenu.classList.remove('flex', 'flex-col');
+          this.setAttribute('aria-expanded', 'false');
+          this.classList.remove('hamburger-active');
+        }
+      });
+
+      // Close mobile nav if clicking outside
+      document.addEventListener('click', function (e) {
+        if (window.innerWidth < 768) {
+          if (!navMenu.contains(e.target) && !navToggle.contains(e.target)) {
+            navMenu.classList.add('hidden');
+            navMenu.classList.remove('flex', 'flex-col');
+            navToggle.setAttribute('aria-expanded', 'false');
+            navToggle.classList.remove('hamburger-active');
+          }
+        }
+      });
+
+      // On resize, reset to desktop view if needed
+      window.addEventListener('resize', function () {
+        if (window.innerWidth >= 768) {
+          navMenu.classList.remove('hidden', 'flex', 'flex-col');
+          navMenu.classList.add('md:flex');
+          navToggle.setAttribute('aria-expanded', 'false');
+          navToggle.classList.remove('hamburger-active');
+        } else {
+          // Ensure mobile menu is hidden by default on resize to mobile
+          if (!navToggle.classList.contains('hamburger-active')) {
+            navMenu.classList.add('hidden');
+            navMenu.classList.remove('flex', 'flex-col');
+          }
+        }
+      });
+    }
+
+    // Real-time Form Validation
+    document.addEventListener('DOMContentLoaded', function () {
+      const fields = document.querySelectorAll('input, textarea, select');
+
+      function validateField(field) {
+        const errorDiv = field.parentElement.querySelector('.field-error');
+        if (errorDiv) errorDiv.remove();
+
+        field.classList.remove('error', 'valid');
+
+        if (field.hasAttribute('required') && !field.value.trim()) {
+          field.classList.add('error');
+          const error = document.createElement('div');
+          error.className = 'field-error';
+          error.innerHTML = '<i class="fas fa-exclamation-circle" aria-hidden="true"></i> This field is required';
+          field.parentElement.appendChild(error);
+          return false;
+        }
+
+        if (field.validity && !field.validity.valid) {
+          field.classList.add('error');
+          let message = 'Please check this field';
+          if (field.validity.typeMismatch) {
+            message = 'Please enter a valid ' + (field.type === 'email' ? 'email address' : field.type);
+          } else if (field.validity.tooShort) {
+            message = 'Minimum length is ' + field.minLength + ' characters';
+          } else if (field.validity.patternMismatch) {
+            message = 'Please match the required format';
+          }
+          const error = document.createElement('div');
+          error.className = 'field-error';
+          error.innerHTML = '<i class="fas fa-exclamation-circle" aria-hidden="true"></i> ' + message;
+          field.parentElement.appendChild(error);
+          return false;
+        }
+
+        if (field.value.trim()) {
+          field.classList.add('valid');
+        }
+        return true;
+      }
+
+      fields.forEach(field => {
+        field.addEventListener('blur', function () {
+          validateField(this);
+        });
+
+        field.addEventListener('input', function () {
+          if (this.classList.contains('error')) {
+            validateField(this);
+          }
+        });
+      });
+    });
+
+    // Show success messages from Django messages framework
+    document.addEventListener('DOMContentLoaded', function () {
+      {% if messages %}
+      {% for message in messages %}
+      (function () {
+        try {
+          var msg = '{{ message|escapejs }}';
+          var tags = '{{ message.tags|escapejs }}';
+          var type = 'success';
+          if (tags.indexOf('error') !== -1) {
+            type = 'error';
+          } else if (tags.indexOf('warning') !== -1 || tags.indexOf('warn') !== -1) {
+            type = 'warning';
+          } else if (tags.indexOf('info') !== -1) {
+            type = 'info';
+          }
+          if (typeof showToast === 'function') {
+            showToast(msg, type);
+          }
+        } catch (e) {
+          console.error('Error displaying message:', e);
+        }
+      })();
+      {% endfor %}
+      {% endif %}
+    });
+
+    // Enhanced AI dropdowns handling for mobile
+    document.addEventListener("DOMContentLoaded", function () {
+      // Auto-hide alerts (non-toast role="alert" boxes)
+      const alerts = document.querySelectorAll('[role="alert"]:not(.toast)');
+      alerts.forEach((alert) => {
+        setTimeout(() => {
+          alert.style.transition = "opacity 0.5s ease";
+          alert.style.opacity = "0";
+          setTimeout(() => {
+            if (alert.parentNode) alert.parentNode.removeChild(alert);
+          }, 500);
+        }, 5000);
+      });
+
+      // Enhanced AI dropdowns handling
+      const navAiGroups = document.querySelectorAll(".nav-ai-group");
+      navAiGroups.forEach((group) => {
+        const button = group.querySelector("button");
+        const menu = group.querySelector("div.absolute");
+        let timeout;
+
+        if (!menu) return;
+
+        // Desktop hover
+        group.addEventListener("mouseenter", () => {
+          if (window.innerWidth >= 768) {
+            clearTimeout(timeout);
+            menu.classList.remove("hidden");
+            menu.classList.add("block");
+          }
+        });
+
+        group.addEventListener("mouseleave", () => {
+          if (window.innerWidth >= 768) {
+            timeout = setTimeout(() => {
+              menu.classList.add("hidden");
+              menu.classList.remove("block");
+            }, 150);
+          }
+        });
+
+        menu.addEventListener("mouseenter", () => {
+          if (window.innerWidth >= 768) {
+            clearTimeout(timeout);
+          }
+        });
+
+        menu.addEventListener("mouseleave", () => {
+          if (window.innerWidth >= 768) {
+            timeout = setTimeout(() => {
+              menu.classList.add("hidden");
+              menu.classList.remove("block");
+            }, 150);
+          }
+        });
+
+        // Mobile click toggle
+        if (button) {
+          button.addEventListener("click", (e) => {
+            if (window.innerWidth < 768) {
+              e.preventDefault();
+              e.stopPropagation();
+              const isHidden = menu.classList.contains("hidden");
+
+              // Close all other AI dropdowns
+              document.querySelectorAll(".nav-ai-group div.absolute").forEach((m) => {
+                if (m !== menu) {
+                  m.classList.add("hidden");
+                  m.classList.remove("block");
+                }
+              });
+
+              if (isHidden) {
+                menu.classList.remove("hidden");
+                menu.classList.add("block");
+              } else {
+                menu.classList.add("hidden");
+                menu.classList.remove("block");
+              }
+            }
+          });
+        }
+      });
+
+      // Close AI dropdowns when clicking outside (mobile)
+      document.addEventListener("click", (e) => {
+        if (window.innerWidth < 768) {
+          if (!e.target.closest(".nav-ai-group")) {
+            document.querySelectorAll(".nav-ai-group div.absolute").forEach((menu) => {
+              menu.classList.add("hidden");
+              menu.classList.remove("block");
+            });
+          }
+        }
+      });
+
+      // Loading states for buttons
+      const forms = document.querySelectorAll('form');
+      forms.forEach(form => {
+        form.addEventListener('submit', function () {
+          const submitBtn = this.querySelector('button[type="submit"]');
+          if (submitBtn) {
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Processing...';
+            submitBtn.disabled = true;
+          }
+        });
+      });
+    });
+  </script>
+</body>
+
+</html>

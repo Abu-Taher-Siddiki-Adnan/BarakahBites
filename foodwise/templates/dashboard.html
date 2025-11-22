@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <h1 class="text-3xl font-bold text-[#034001] mb-6">
+        <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+    </h1>
+    
+    <!-- Welcome Message -->
+    <div class="bg-[#e8f3de] border-l-4 border-[#97bf04] text-[#034001] p-4 mb-6 rounded">
+        <p class="font-semibold">As-salamu alaykum, {{ user.first_name|default:user.username }}!</p>
+        <p>Welcome to your sustainable food management dashboard.</p>
+    </div>
+    
+    <!-- Stats Cards Grid - FIXED: All cards inside one grid -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white rounded-lg shadow-lg p-6 border-l-4 border-[#97bf04]">
+            <div class="flex items-center">
+                <i class="fas fa-money-bill-wave text-[#97bf04] text-2xl mr-4"></i>
+                <div>
+                    <p class="text-sm text-gray-600">Inventory Value</p>
+                    <p class="text-2xl font-bold text-[#034001]">${{ total_inventory_value|floatformat:2 }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow-lg p-6 border-l-4 border-[#97bf04]">
+            <div class="flex items-center">
+                <i class="fas fa-utensils text-[#97bf04] text-2xl mr-4"></i>
+                <div>
+                    <p class="text-sm text-gray-600">Today's Logs</p>
+                    <p class="text-2xl font-bold text-[#034001]">{{ today_logs_count }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow-lg p-6 border-l-4 border-[#97bf04]">
+            <div class="flex items-center">
+                <i class="fas fa-calendar text-[#97bf04] text-2xl mr-4"></i>
+                <div>
+                    <p class="text-sm text-gray-600">Weekly Logs</p>
+                    <p class="text-2xl font-bold text-[#034001]">{{ weekly_logs_count }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow-lg p-6 border-l-4 border-[#97bf04]">
+            <div class="flex items-center">
+                <i class="fas fa-clock text-[#97bf04] text-2xl mr-4"></i>
+                <div>
+                    <p class="text-sm text-gray-600">Expiring Soon</p>
+                    <p class="text-2xl font-bold text-[#034001]">{{ expiring_soon }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content Grid - FIXED: Proper 2-column layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <!-- Left Column -->
+        <div class="space-y-8">
+            <!-- Recommendations -->
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h2 class="text-xl font-semibold text-[#034001] mb-4">
+                    <i class="fas fa-star mr-2"></i>Personalized Recommendations
+                </h2>
+                {% if recommended_resources %}
+                <div class="space-y-4">
+                    {% for rec in recommended_resources %}
+                    <div class="border-l-4 border-[#97bf04] pl-4 py-2 hover:bg-[#e8f3de] transition duration-200">
+                        <div class="flex justify-between items-start">
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-[#034001]">{{ rec.resource.title }}</h3>
+                                <p class="text-sm text-gray-600 mb-2">{{ rec.resource.description }}</p>
+                                <div class="flex items-center text-xs text-gray-500">
+                                    <i class="fas fa-info-circle mr-1"></i>
+                                    <span>{{ rec.reason }}</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-end space-y-2 ml-4">
+                                <span class="text-xs bg-[#e8f3de] text-[#034001] px-2 py-1 rounded">{{ rec.resource.get_category_display }}</span>
+                                {% if rec.resource.url %}
+                                <a href="{{ rec.resource.url }}" target="_blank" class="text-[#467302] hover:text-[#034001] text-sm">
+                                    <i class="fas fa-external-link-alt mr-1"></i>View
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-gray-600">Start logging food and managing inventory to get personalized recommendations!</p>
+                {% endif %}
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h2 class="text-xl font-semibold text-[#034001] mb-4">
+                    <i class="fas fa-bolt mr-2"></i>Quick Actions
+                </h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <a href="{% url 'food_log' %}" class="text-center p-4 border border-[#97bf04] rounded-lg hover:bg-[#e8f3de] transition duration-200">
+                        <i class="fas fa-utensils text-[#467302] text-2xl mb-2"></i>
+                        <p class="font-medium text-[#034001]">Log Food</p>
+                    </a>
+                    <a href="{% url 'inventory_list' %}" class="text-center p-4 border border-[#97bf04] rounded-lg hover:bg-[#e8f3de] transition duration-200">
+                        <i class="fas fa-boxes text-[#467302] text-2xl mb-2"></i>
+                        <p class="font-medium text-[#034001]">Inventory</p>
+                    </a>
+                    <a href="{% url 'resources_list' %}" class="text-center p-4 border border-[#97bf04] rounded-lg hover:bg-[#e8f3de] transition duration-200">
+                        <i class="fas fa-book text-[#467302] text-2xl mb-2"></i>
+                        <p class="font-medium text-[#034001]">Resources</p>
+                    </a>
+                    <a href="{% url 'image_upload' %}" class="text-center p-4 border border-[#97bf04] rounded-lg hover:bg-[#e8f3de] transition duration-200">
+                        <i class="fas fa-robot text-[#467302] text-2xl mb-2"></i>
+                        <p class="font-medium text-[#034001]">AI Scanner</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Column -->
+        <div>
+            <!-- Recent Consumption Summary -->
+            <div class="bg-white rounded-lg shadow-lg p-6 h-full">
+                <h2 class="text-xl font-semibold text-[#034001] mb-4">
+                    <i class="fas fa-chart-bar mr-2"></i>Recent Consumption Patterns
+                </h2>
+                {% if recent_categories %}
+                <div class="space-y-3">
+                    {% for category_data in recent_categories %}
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm font-medium text-gray-700">{{ category_data.food_item__category|title }}</span>
+                        <div class="flex items-center">
+                            <div class="w-32 bg-gray-200 rounded-full h-2 mr-3">
+                                <div class="bg-[#97bf04] h-2 rounded-full" 
+                                    style="width: '{% widthratio category_data.total 1 20 %}%'"></div>
+                            </div>
+                            <span class="text-sm text-gray-600">{{ category_data.total }} items</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-gray-600">No recent consumption data. Start logging your food!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+</div>
+{% endblock %}

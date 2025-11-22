@@ -1,0 +1,176 @@
+<!-- templates/meal_plan.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold mb-2" style="color:#034001;">
+            <i class="fas fa-utensils mr-2"></i>Meal Plan for {{ member_info.name }}
+        </h1>
+        <p class="text-lg" style="color:#467302;">
+            Personalized nutrition plan based on your profile
+        </p>
+    </div>
+
+    <!-- Member Info Card -->
+    <div class="card mb-8">
+        <h2 class="text-xl font-bold mb-4" style="color:#034001;">Member Information</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div>
+                <p class="text-sm" style="color:#467302;">Age</p>
+                <p class="font-bold" style="color:#034001;">{{ member_info.age }}</p>
+            </div>
+            <div>
+                <p class="text-sm" style="color:#467302;">BMI</p>
+                <p class="font-bold" style="color:#034001;">{{ member_info.bmi }} ({{ member_info.bmi_category }})</p>
+            </div>
+            <div>
+                <p class="text-sm" style="color:#467302;">Weekly Budget</p>
+                <p class="font-bold" style="color:#034001;">${{ member_info.weekly_budget }}</p>
+            </div>
+            <div>
+                <p class="text-sm" style="color:#467302;">Activity Level</p>
+                <p class="font-bold" style="color:#034001;">{{ member_info.activity_level|title }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Meals -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <!-- Breakfast -->
+        <div class="card">
+            <h3 class="text-lg font-bold mb-3" style="color:#034001;">
+                <i class="fas fa-sun mr-2" style="color:#97BF04;"></i>Breakfast
+            </h3>
+            <div class="space-y-3">
+                <h4 class="font-bold" style="color:#034001;">{{ meal_plan.breakfast.name }}</h4>
+                <p class="text-sm" style="color:#467302;">{{ meal_plan.breakfast.description }}</p>
+                <div class="grid grid-cols-3 gap-2 text-xs">
+                    <div>
+                        <p style="color:#467302;">Calories</p>
+                        <p class="font-bold" style="color:#034001;">{{ meal_plan.breakfast.calories }}</p>
+                    </div>
+                    <div>
+                        <p style="color:#467302;">Protein</p>
+                        <p class="font-bold" style="color:#034001;">{{ meal_plan.breakfast.protein }}g</p>
+                    </div>
+                    <div>
+                        <p style="color:#467302;">Prep Time</p>
+                        <p class="font-bold" style="color:#034001;">{{ meal_plan.breakfast.prep_time }}</p>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-sm font-semibold mb-1" style="color:#467302;">Ingredients:</p>
+                    <ul class="text-xs space-y-1" style="color:#034001;">
+                        {% for ingredient in meal_plan.breakfast.ingredients %}
+                        <li>{{ ingredient }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lunch -->
+        <div class="card">
+            <h3 class="text-lg font-bold mb-3" style="color:#034001;">
+                <i class="fas fa-sun mr-2" style="color:#97BF04;"></i>Lunch
+            </h3>
+            <div class="space-y-3">
+                <h4 class="font-bold" style="color:#034001;">{{ meal_plan.lunch.name }}</h4>
+                <p class="text-sm" style="color:#467302;">{{ meal_plan.lunch.description }}</p>
+                <div class="grid grid-cols-3 gap-2 text-xs">
+                    <div>
+                        <p style="color:#467302;">Calories</p>
+                        <p class="font-bold" style="color:#034001;">{{ meal_plan.lunch.calories }}</p>
+                    </div>
+                    <div>
+                        <p style="color:#467302;">Protein</p>
+                        <p class="font-bold" style="color:#034001;">{{ meal_plan.lunch.protein }}g</p>
+                    </div>
+                    <div>
+                        <p style="color:#467302;">Prep Time</p>
+                        <p class="font-bold" style="color:#034001;">{{ meal_plan.lunch.prep_time }}</p>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-sm font-semibold mb-1" style="color:#467302;">Ingredients:</p>
+                    <ul class="text-xs space-y-1" style="color:#034001;">
+                        {% for ingredient in meal_plan.lunch.ingredients %}
+                        <li>{{ ingredient }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dinner -->
+        <div class="card">
+            <h3 class="text-lg font-bold mb-3" style="color:#034001;">
+                <i class="fas fa-moon mr-2" style="color:#97BF04;"></i>Dinner
+            </h3>
+            <div class="space-y-3">
+                <h4 class="font-bold" style="color:#034001;">{{ meal_plan.dinner.name }}</h4>
+                <p class="text-sm" style="color:#467302;">{{ meal_plan.dinner.description }}</p>
+                <div class="grid grid-cols-3 gap-2 text-xs">
+                    <div>
+                        <p style="color:#467302;">Calories</p>
+                        <p class="font-bold" style="color:#034001;">{{ meal_plan.dinner.calories }}</p>
+                    </div>
+                    <div>
+                        <p style="color:#467302;">Protein</p>
+                        <p class="font-bold" style="color:#034001;">{{ meal_plan.dinner.protein }}g</p>
+                    </div>
+                    <div>
+                        <p style="color:#467302;">Prep Time</p>
+                        <p class="font-bold" style="color:#034001;">{{ meal_plan.dinner.prep_time }}</p>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-sm font-semibold mb-1" style="color:#467302;">Ingredients:</p>
+                    <ul class="text-xs space-y-1" style="color:#034001;">
+                        {% for ingredient in meal_plan.dinner.ingredients %}
+                        <li>{{ ingredient }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Snacks -->
+    <div class="card mb-8">
+        <h2 class="text-xl font-bold mb-4" style="color:#034001;">
+            <i class="fas fa-apple-alt mr-2" style="color:#97BF04;"></i>Healthy Snacks
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for snack in meal_plan.snacks %}
+            <div class="border-l-4 pl-4" style="border-color:#97BF04;">
+                <h4 class="font-bold" style="color:#034001;">{{ snack.name }}</h4>
+                <p class="text-sm mb-2" style="color:#467302;">{{ snack.description }}</p>
+                <p class="text-xs" style="color:#618C03;">{{ snack.calories }} calories</p>
+                <ul class="text-xs mt-1 space-y-1" style="color:#034001;">
+                    {% for ingredient in snack.ingredients %}
+                    <li>{{ ingredient }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Shopping List -->
+    <div class="card">
+        <h2 class="text-xl font-bold mb-4" style="color:#034001;">
+            <i class="fas fa-shopping-cart mr-2" style="color:#97BF04;"></i>Shopping List
+        </h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {% for item in shopping_list %}
+            <div class="flex items-center">
+                <i class="fas fa-check-circle mr-2" style="color:#97BF04;"></i>
+                <span style="color:#034001;">{{ item }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

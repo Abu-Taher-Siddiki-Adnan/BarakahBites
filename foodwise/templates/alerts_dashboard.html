@@ -1,0 +1,805 @@
+{% extends 'base.html' %}
+
+{% block title %}Smart Alerts - Barakah Bites{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-4xl font-bold text-green-800 mb-4">
+            <i class="fas fa-bell mr-3"></i>Smart Food Alerts
+        </h1>
+        <p class="text-lg text-gray-600">AI-powered expiration alerts and waste prevention</p>
+    </div>
+
+    <!-- Alert Summary -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-yellow-500">
+            <div class="flex items-center">
+                <i class="fas fa-clock text-yellow-500 text-2xl mr-4"></i>
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800">Expiring Soon</h3>
+                    <p id="expiringSoonCounter" class="text-2xl font-bold text-yellow-600">{{ expiring_count }} items</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-red-500">
+            <div class="flex items-center">
+                <i class="fas fa-exclamation-triangle text-red-500 text-2xl mr-4"></i>
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800">Critical Items</h3>
+                    <p id="criticalItemsCounter" class="text-2xl font-bold text-red-600">{{ critical_items_count }} items</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-green-500">
+            <div class="flex items-center">
+                <i class="fas fa-seedling text-green-500 text-2xl mr-4"></i>
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800">Waste Prevented</h3>
+                    <p id="wastePreventedCounter" class="text-2xl font-bold text-green-600">{{ waste_prevented_count }} items</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Expiring Items Section with Selection -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold text-gray-800">
+                <i class="fas fa-clock mr-2"></i>Expiring Items - Select for Recipes
+            </h2>
+            <div class="flex items-center space-x-4">
+                <span id="selectedCount" class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-semibold">
+                    0 items selected
+                </span>
+                <button id="getRecipeBtn" onclick="getRecipeForSelectedItems()" 
+                        class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                        disabled>
+                    <i class="fas fa-utensils mr-2"></i>Get Recipe for Selected
+                </button>
+            </div>
+        </div>
+
+        {% if expiring_items %}
+        <div class="space-y-4">
+            {% for item in expiring_items %}
+            <div class="border rounded-xl p-4 {% if item.days_until_expiry <= 1 %}bg-red-50 border-red-200{% elif item.days_until_expiry <= 3 %}bg-yellow-50 border-yellow-200{% else %}bg-green-50 border-green-200{% endif %}">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <input type="checkbox" 
+                               name="selected_items" 
+                               value="{{ item.id }}" 
+                               data-item-name="{{ item.food_item.name }}"
+                               data-item-quantity="{{ item.quantity }}"
+                               onchange="updateSelectedItems()"
+                               class="item-checkbox h-5 w-5 text-green-600 rounded border-gray-300 focus:ring-green-500">
+                        
+                        <div>
+                            <h4 class="font-semibold text-gray-800">{{ item.food_item.name }}</h4>
+                            <div class="flex space-x-4 text-sm text-gray-600">
+                                <span>Expires: {{ item.expiry_date }}</span>
+                                <span>Qty: {{ item.quantity }}</span>
+                                <span class="font-semibold {% if item.days_until_expiry <= 1 %}text-red-600{% elif item.days_until_expiry <= 3 %}text-yellow-600{% else %}text-green-600{% endif %}">
+                                    {{ item.days_until_expiry }} days left
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-right">
+                        <span class="text-sm font-semibold {% if item.days_until_expiry <= 1 %}text-red-600{% elif item.days_until_expiry <= 3 %}text-yellow-600{% else %}text-green-600{% endif %}">
+                            {% if item.days_until_expiry <= 1 %}
+                            URGENT
+                            {% elif item.days_until_expiry <= 3 %}
+                            SOON
+                            {% else %}
+                            PLANNING
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-8">
+            <i class="fas fa-check-circle text-green-500 text-4xl mb-4"></i>
+            <p class="text-gray-600">No items expiring in the next 7 days. Well done!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Smart Recipe Assistant -->
+    <div class="bg-white rounded-2xl shadow-lg p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold text-gray-800">
+                <i class="fas fa-chef-hat mr-2"></i>Smart Recipe Assistant
+            </h2>
+        </div>
+
+        <div class="bg-green-50 rounded-xl p-6 border border-green-200">
+            <!-- Cuisine Selection Section -->
+            <div class="mb-6">
+                <h3 class="text-lg font-semibold text-green-800 mb-3 flex items-center">
+                    <i class="fas fa-globe-asia mr-2"></i>Choose Your Preferred Cuisine
+                </h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                    <button onclick="setCuisine('any')" 
+                            class="cuisine-btn bg-white border-2 border-green-500 text-green-700 hover:bg-green-50 py-3 px-4 rounded-xl transition duration-200 font-medium">
+                        <i class="fas fa-globe mr-2"></i>Any
+                    </button>
+                    <button onclick="setCuisine('asian')" 
+                            class="cuisine-btn bg-white border-2 border-gray-300 text-gray-700 hover:border-red-500 hover:bg-red-50 py-3 px-4 rounded-xl transition duration-200">
+                        <i class="fas fa-utensils mr-2"></i>Asian
+                    </button>
+                    <button onclick="setCuisine('mediterranean')" 
+                            class="cuisine-btn bg-white border-2 border-gray-300 text-gray-700 hover:border-blue-500 hover:bg-blue-50 py-3 px-4 rounded-xl transition duration-200">
+                        <i class="fas fa-leaf mr-2"></i>Mediterranean
+                    </button>
+                    <button onclick="setCuisine('mexican')" 
+                            class="cuisine-btn bg-white border-2 border-gray-300 text-gray-700 hover:border-green-600 hover:bg-green-50 py-3 px-4 rounded-xl transition duration-200">
+                        <i class="fas fa-pepper-hot mr-2"></i>Mexican
+                    </button>
+                    <button onclick="setCuisine('indian')" 
+                            class="cuisine-btn bg-white border-2 border-gray-300 text-gray-700 hover:border-orange-500 hover:bg-orange-50 py-3 px-4 rounded-xl transition duration-200">
+                        <i class="fas fa-mortar-pestle mr-2"></i>Indian
+                    </button>
+                    <button onclick="setCuisine('italian')" 
+                            class="cuisine-btn bg-white border-2 border-gray-300 text-gray-700 hover:border-red-400 hover:bg-red-50 py-3 px-4 rounded-xl transition duration-200">
+                        <i class="fas fa-pizza-slice mr-2"></i>Italian
+                    </button>
+                    <button onclick="setCuisine('american')" 
+                            class="cuisine-btn bg-white border-2 border-gray-300 text-gray-700 hover:border-blue-400 hover:bg-blue-50 py-3 px-4 rounded-xl transition duration-200">
+                        <i class="fas fa-hamburger mr-2"></i>American
+                    </button>
+                    <button onclick="setCuisine('middle_eastern')" 
+                            class="cuisine-btn bg-white border-2 border-gray-300 text-gray-700 hover:border-yellow-600 hover:bg-yellow-50 py-3 px-4 rounded-xl transition duration-200">
+                        <i class="fas fa-drumstick-bite mr-2"></i>Middle Eastern
+                    </button>
+                    <button onclick="setCuisine('fusion')" 
+                            class="cuisine-btn bg-white border-2 border-gray-300 text-gray-700 hover:border-purple-500 hover:bg-purple-50 py-3 px-4 rounded-xl transition duration-200">
+                        <i class="fas fa-random mr-2"></i>Fusion
+                    </button>
+                </div>
+                
+                <!-- Selected Cuisine Display -->
+                <div id="selectedCuisine" class="mt-4 p-3 bg-green-100 border border-green-300 rounded-lg hidden">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <i class="fas fa-check-circle text-green-600 mr-2"></i>
+                            <span class="font-semibold text-green-800">Selected Cuisine: </span>
+                            <span id="cuisineName" class="ml-2 text-green-700"></span>
+                        </div>
+                        <button onclick="clearCuisine()" class="text-green-600 hover:text-green-800 text-sm">
+                            <i class="fas fa-times mr-1"></i>Change
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recipe Generation Section -->
+            <div class="text-center border-t pt-6">
+                <h3 class="text-xl font-semibold text-green-800 mb-4">
+                    <i class="fas fa-robot mr-2"></i>AI-Powered Recipe Suggestion
+                </h3>
+                <p class="text-green-700 mb-6 max-w-2xl mx-auto">
+                    Select items from above and choose your cuisine preference to get a smart recipe that helps prevent food waste!
+                </p>
+
+                <!-- Current Selection Info -->
+                <div id="selectionInfo" class="mb-6 text-sm text-gray-600 bg-white rounded-lg p-3 border">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
+                        <div>
+                            <span class="font-semibold">Selected Items:</span>
+                            <span id="selectedItemsList" class="ml-2 text-green-600 font-bold">None selected</span>
+                        </div>
+                        <div>
+                            <span class="font-semibold">Selected Cuisine:</span>
+                            <span id="currentCuisine" class="ml-2 text-blue-600 font-bold">Any (Default)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="generateRecipeBtn" onclick="getComprehensiveRecipe()" 
+                        class="bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-8 rounded-2xl transition duration-300 transform hover:scale-105 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:hover:bg-green-600 flex items-center mx-auto">
+                    <i class="fas fa-robot mr-3 text-xl"></i>
+                    <div class="text-left">
+                        <div class="font-bold">Generate Smart Recipe</div>
+                        <div class="text-sm font-normal opacity-90">Using Selected Items</div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recipe Modal -->
+<div id="recipeModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+    <div class="bg-white rounded-2xl p-6 max-w-3xl mx-4 max-h-90vh overflow-y-auto w-full">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-bold text-gray-800">Smart Recipe Suggestion</h3>
+            <button onclick="closeModal()" class="text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="recipeContent"></div>
+    </div>
+</div>
+
+<script>
+let selectedCuisine = 'any';
+let selectedItems = [];
+
+function setCuisine(cuisine) {
+    selectedCuisine = cuisine;
+    
+    // Update all buttons
+    document.querySelectorAll('.cuisine-btn').forEach(btn => {
+        btn.classList.remove('border-green-500', 'bg-green-50', 'text-green-700');
+        btn.classList.add('border-gray-300', 'bg-white', 'text-gray-700');
+    });
+    
+    // Highlight selected button
+    const selectedBtn = document.querySelector(`button[onclick="setCuisine('${cuisine}')"]`);
+    if (selectedBtn) {
+        selectedBtn.classList.remove('border-gray-300', 'bg-white', 'text-gray-700');
+        selectedBtn.classList.add('border-green-500', 'bg-green-50', 'text-green-700');
+    }
+    
+    // Update selected cuisine display
+    const cuisineNames = {
+        'any': 'Any Cuisine',
+        'asian': 'Asian',
+        'mediterranean': 'Mediterranean', 
+        'mexican': 'Mexican',
+        'indian': 'Indian',
+        'italian': 'Italian',
+        'american': 'American',
+        'middle_eastern': 'Middle Eastern',
+        'fusion': 'Fusion'
+    };
+    
+    document.getElementById('selectedCuisine').classList.remove('hidden');
+    document.getElementById('cuisineName').textContent = cuisineNames[cuisine];
+    document.getElementById('currentCuisine').textContent = cuisineNames[cuisine];
+    
+    updateGenerateButton();
+}
+
+function clearCuisine() {
+    selectedCuisine = 'any';
+    
+    // Reset all buttons
+    document.querySelectorAll('.cuisine-btn').forEach(btn => {
+        btn.classList.remove('border-green-500', 'bg-green-50', 'text-green-700');
+        btn.classList.add('border-gray-300', 'bg-white', 'text-gray-700');
+    });
+    
+    // Highlight "Any" button
+    const anyBtn = document.querySelector('button[onclick="setCuisine(\'any\')"]');
+    anyBtn.classList.remove('border-gray-300', 'bg-white', 'text-gray-700');
+    anyBtn.classList.add('border-green-500', 'bg-green-50', 'text-green-700');
+    
+    // Hide selected cuisine display
+    document.getElementById('selectedCuisine').classList.add('hidden');
+    document.getElementById('currentCuisine').textContent = 'Any (Default)';
+    
+    updateGenerateButton();
+}
+
+function updateSelectedItems() {
+    const checkboxes = document.querySelectorAll('.item-checkbox:checked');
+    selectedItems = Array.from(checkboxes).map(checkbox => ({
+        id: checkbox.value,
+        name: checkbox.dataset.itemName,
+        quantity: checkbox.dataset.itemQuantity
+    }));
+    
+    // Update selected count
+    const selectedCount = document.getElementById('selectedCount');
+    selectedCount.textContent = `${selectedItems.length} item${selectedItems.length !== 1 ? 's' : ''} selected`;
+    
+    // Update selected items list
+    const selectedItemsList = document.getElementById('selectedItemsList');
+    if (selectedItems.length > 0) {
+        selectedItemsList.textContent = selectedItems.map(item => item.name).join(', ');
+    } else {
+        selectedItemsList.textContent = 'None selected';
+    }
+    
+    // Update buttons
+    updateGenerateButton();
+}
+
+function updateGenerateButton() {
+    const generateBtn = document.getElementById('generateRecipeBtn');
+    const getRecipeBtn = document.getElementById('getRecipeBtn');
+    
+    const hasSelectedItems = selectedItems.length > 0;
+    
+    generateBtn.disabled = !hasSelectedItems;
+    getRecipeBtn.disabled = !hasSelectedItems;
+}
+
+function getComprehensiveRecipe() {
+    if (selectedItems.length === 0) {
+        alert('Please select at least one item to generate a recipe.');
+        return;
+    }
+    
+    const modal = document.getElementById('recipeModal');
+    const content = document.getElementById('recipeContent');
+    
+    const selectedItemIds = selectedItems.map(item => item.id).join(',');
+    
+    content.innerHTML = `
+        <div class="text-center py-8">
+            <i class="fas fa-spinner fa-spin text-green-500 text-3xl mb-4"></i>
+            <h4 class="text-lg font-semibold text-gray-800 mb-2">Creating Your Smart Recipe</h4>
+            <p class="text-gray-600">AI is analyzing your selected items and cuisine preference...</p>
+            <div class="mt-4 space-y-2 text-sm text-gray-500">
+                <div class="flex items-center justify-center">
+                    <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                    <span>Selected Items: ${selectedItems.length}</span>
+                </div>
+                <div class="flex items-center justify-center">
+                    <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                    <span>Cuisine: ${document.getElementById('cuisineName').textContent || 'Any'}</span>
+                </div>
+            </div>
+        </div>
+    `;
+    modal.classList.remove('hidden');
+    
+    fetch(`/alerts/comprehensive-recipe/?items=${selectedItemIds}&cuisine=${selectedCuisine}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                throw new Error(data.error);
+            }
+            
+            const recipe = data.recipe;
+            let html = `
+                <div class="space-y-6">
+                    <div class="text-center border-b pb-4">
+                        <h4 class="text-2xl font-bold text-gray-800 mb-2">${recipe.name}</h4>
+                        <p class="text-gray-600">${recipe.description}</p>
+                        
+                        <div class="grid grid-cols-4 gap-4 mt-4 text-sm">
+                            <div class="text-center">
+                                <div class="bg-blue-100 text-blue-800 rounded-full h-10 w-10 flex items-center justify-center mx-auto mb-1">
+                                    <i class="fas fa-utensils"></i>
+                                </div>
+                                <div>${recipe.cuisine}</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="bg-green-100 text-green-800 rounded-full h-10 w-10 flex items-center justify-center mx-auto mb-1">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div>${recipe.prep_time}</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="bg-yellow-100 text-yellow-800 rounded-full h-10 w-10 flex items-center justify-center mx-auto mb-1">
+                                    <i class="fas fa-signal"></i>
+                                </div>
+                                <div>${recipe.difficulty}</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="bg-red-100 text-red-800 rounded-full h-10 w-10 flex items-center justify-center mx-auto mb-1">
+                                    <i class="fas fa-recycle"></i>
+                                </div>
+                                <div>${recipe.waste_reduction_score || '100'}%</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Selected items used section -->
+                    <div class="bg-green-50 rounded-lg p-4">
+                        <h5 class="font-semibold text-green-800 mb-2 flex items-center">
+                            <i class="fas fa-check-circle mr-2"></i>Items That Will Be Used
+                        </h5>
+                        <div class="space-y-2">
+                            ${selectedItems.map(item => `
+                                <div class="flex justify-between items-center bg-white p-2 rounded border">
+                                    <span class="font-medium">${item.name}</span>
+                                    <span class="text-sm text-gray-600">Qty: ${item.quantity}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+            `;
+            
+            // Items to buy section
+            if (recipe.items_to_buy && recipe.items_to_buy.length > 0) {
+                html += `
+                    <div class="bg-blue-50 rounded-lg p-4">
+                        <h5 class="font-semibold text-blue-800 mb-2 flex items-center">
+                            <i class="fas fa-shopping-cart mr-2"></i>You May Need (${recipe.items_to_buy.length})
+                        </h5>
+                        <div class="flex flex-wrap gap-2">
+                            ${recipe.items_to_buy.map(item => 
+                                `<span class="bg-blue-200 text-blue-800 px-2 py-1 rounded-full text-sm">${item}</span>`
+                            ).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Ingredients section
+            html += `
+                <div>
+                    <h5 class="font-semibold text-gray-700 mb-3 text-lg">Ingredients</h5>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        ${recipe.ingredients.map(ing => `
+                            <div class="flex justify-between items-center p-2 border rounded-lg">
+                                <div>
+                                    <span class="font-medium">${ing.name}</span>
+                                    <span class="text-gray-500 text-sm ml-2">${ing.quantity}</span>
+                                </div>
+                                ${ing.note ? `<span class="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">${ing.note}</span>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            // Instructions section
+            html += `
+                <div>
+                    <h5 class="font-semibold text-gray-700 mb-3 text-lg">Instructions</h5>
+                    <ol class="space-y-3">
+                        ${recipe.instructions.map((step, index) => `
+                            <li class="flex items-start">
+                                <span class="bg-green-500 text-white rounded-full h-6 w-6 flex items-center justify-center text-sm mr-3 mt-1 flex-shrink-0">${index + 1}</span>
+                                <span class="text-gray-700">${step}</span>
+                            </li>
+                        `).join('')}
+                    </ol>
+                </div>
+            `;
+            
+            // Action buttons
+            html += `
+                <div class="border-t pt-4 flex space-x-4">
+                    <button onclick="useRecipe()" 
+                            class="flex-1 bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-200 flex items-center justify-center">
+                        <i class="fas fa-check-circle mr-2"></i>
+                        Use This Recipe & Remove Items
+                    </button>
+                    <button onclick="closeModal()" 
+                            class="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-3 px-6 rounded-lg transition duration-200">
+                        Cancel
+                    </button>
+                    <button onclick="getComprehensiveRecipe()" 
+                            class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg transition duration-200">
+                        <i class="fas fa-sync-alt mr-2"></i>Regenerate
+                    </button>
+                </div>
+            `;
+            
+            html += `</div>`;
+            content.innerHTML = html;
+        })
+        .catch(error => {
+            console.error('Error fetching comprehensive recipe:', error);
+            content.innerHTML = `
+                <div class="text-center py-8 text-red-600">
+                    <i class="fas fa-exclamation-triangle text-2xl mb-4"></i>
+                    <p>Failed to generate smart recipe.</p>
+                    <p class="text-sm text-gray-600 mt-2">${error.message}</p>
+                    <button onclick="getComprehensiveRecipe()" class="mt-4 bg-green-600 text-white px-4 py-2 rounded-lg">
+                        Try Again
+                    </button>
+                </div>
+            `;
+        });
+}
+
+function useRecipe() {
+    const selectedItemIds = selectedItems.map(item => item.id);
+    
+    // Show loading state
+    const content = document.getElementById('recipeContent');
+    content.innerHTML = `
+        <div class="text-center py-8">
+            <i class="fas fa-spinner fa-spin text-green-500 text-3xl mb-4"></i>
+            <h4 class="text-lg font-semibold text-gray-800 mb-2">Processing Recipe</h4>
+            <p class="text-gray-600">Adding items to food log and updating inventory...</p>
+        </div>
+    `;
+    
+    fetch('/alerts/use-recipe/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken'),
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({
+            item_ids: selectedItemIds
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Show success message
+            showRecipeSuccess(data);
+        } else {
+            throw new Error(data.error || 'Failed to process items');
+        }
+    })
+    .catch(error => {
+        console.error('Error using recipe:', error);
+        showRecipeError(error.message);
+    });
+}
+
+// Helper function to get CSRF token
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function showRecipeSuccess(data) {
+    const content = document.getElementById('recipeContent');
+    let successHtml = `
+        <div class="text-center py-8">
+            <i class="fas fa-check-circle text-green-500 text-4xl mb-4"></i>
+            <h4 class="text-xl font-semibold text-green-800 mb-2">Recipe Used Successfully!</h4>
+            <p class="text-gray-700 mb-4">Processed ${data.processed_count} item(s):</p>
+    `;
+    
+    // Show used items
+    if (data.used_items && data.used_items.length > 0) {
+        successHtml += `
+            <div class="bg-green-50 rounded-lg p-4 mb-4 text-left max-h-60 overflow-y-auto">
+                <h5 class="font-semibold text-green-800 mb-2 flex items-center">
+                    <i class="fas fa-list-check mr-2"></i>Items Processed:
+                </h5>
+                <div class="space-y-2">
+        `;
+        
+        data.used_items.forEach(item => {
+            successHtml += `
+                <div class="flex justify-between items-center bg-white p-3 rounded border border-green-200">
+                    <span class="font-medium text-green-800">${item.name}</span>
+                    <span class="text-sm bg-green-100 text-green-800 px-2 py-1 rounded">Qty: ${item.quantity}</span>
+                </div>
+            `;
+        });
+        
+        successHtml += `
+                </div>
+            </div>
+        `;
+    }
+    
+    successHtml += `
+            <div class="bg-blue-50 rounded-lg p-4 mb-4">
+                <div class="flex items-center justify-center space-x-4 text-sm text-blue-700">
+                    <div class="flex items-center">
+                        <i class="fas fa-clipboard-check mr-2"></i>Added to Food Log
+                    </div>
+                    <div class="flex items-center">
+                        <i class="fas fa-boxes mr-2"></i>Removed from Inventory
+                    </div>
+                    <div class="flex items-center">
+                        <i class="fas fa-recycle mr-2"></i>Waste Prevented
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex space-x-4 justify-center">
+                <button onclick="location.reload()" 
+                        class="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-200">
+                    <i class="fas fa-sync-alt mr-2"></i>Reload Page
+                </button>
+                <button onclick="closeModalAndUpdateUI(${data.processed_count})" 
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-200">
+                    <i class="fas fa-eye mr-2"></i>Stay & See Changes
+                </button>
+            </div>
+        </div>
+    `;
+    
+    content.innerHTML = successHtml;
+    
+    // Update the counters immediately
+    updateWastePreventedCounter(data.processed_count);
+}
+
+function showRecipeError(message) {
+    const content = document.getElementById('recipeContent');
+    content.innerHTML = `
+        <div class="text-center py-8 text-red-600">
+            <i class="fas fa-exclamation-triangle text-2xl mb-4"></i>
+            <p class="text-lg font-semibold mb-2">Failed to process recipe</p>
+            <p class="text-sm text-gray-600 mb-4">${message}</p>
+            <button onclick="closeModal()" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition duration-200">
+                Close
+            </button>
+        </div>
+    `;
+}
+
+// Helper function to get current counter values
+function getCounterValue(counterId) {
+    const element = document.getElementById(counterId);
+    if (element) {
+        const text = element.textContent;
+        const numberMatch = text.match(/\d+/);
+        return numberMatch ? parseInt(numberMatch[0]) : 0;
+    }
+    return 0;
+}
+
+// Function to update all counters
+function updateWastePreventedCounter(newItemsCount) {
+    // Update waste prevented counter
+    const wasteElement = document.getElementById('wastePreventedCounter');
+    if (wasteElement) {
+        const currentCount = getCounterValue('wastePreventedCounter');
+        wasteElement.textContent = (currentCount + newItemsCount) + ' items';
+    }
+    
+    // Update expiring soon counter
+    const expiringElement = document.getElementById('expiringSoonCounter');
+    if (expiringElement) {
+        const currentCount = getCounterValue('expiringSoonCounter');
+        expiringElement.textContent = Math.max(0, currentCount - newItemsCount) + ' items';
+    }
+    
+    // Update critical items counter
+    const criticalElement = document.getElementById('criticalItemsCounter');
+    if (criticalElement) {
+        const currentCount = getCounterValue('criticalItemsCounter');
+        criticalElement.textContent = Math.max(0, currentCount - 1) + ' items';
+    }
+}
+
+// Function to close modal and update UI without reload
+function closeModalAndUpdateUI(processedCount) {
+    // Update the main counters (they're already updated, but ensure it)
+    updateWastePreventedCounter(processedCount);
+    
+    // Remove the used items from the displayed list visually
+    selectedItems.forEach(usedItem => {
+        const checkbox = document.querySelector(`input[value="${usedItem.id}"]`);
+        if (checkbox) {
+            const itemElement = checkbox.closest('.border.rounded-xl');
+            if (itemElement) {
+                // Mark as used
+                itemElement.style.opacity = '0.6';
+                itemElement.style.background = '#f3f4f6';
+                itemElement.innerHTML += `
+                    <div class="mt-2 p-2 bg-green-100 text-green-800 rounded text-sm flex items-center">
+                        <i class="fas fa-check-circle mr-2"></i>
+                        Used in recipe
+                    </div>
+                `;
+                
+                // Disable the checkbox
+                checkbox.disabled = true;
+                checkbox.checked = false;
+            }
+        }
+    });
+    
+    // Reset selected items
+    selectedItems = [];
+    updateSelectedItems();
+    
+    // Close modal
+    closeModal();
+    
+    // Show success notification
+    showTemporarySuccess(processedCount);
+}
+
+function showTemporarySuccess(count) {
+    // Create success notification
+    const notification = document.createElement('div');
+    notification.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform transition-all duration-300';
+    notification.style.transform = 'translateX(100%)';
+    notification.innerHTML = `
+        <div class="flex items-center">
+            <i class="fas fa-check-circle mr-2"></i>
+            <span>${count} items processed successfully! Counters updated.</span>
+        </div>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Animate in
+    setTimeout(() => {
+        notification.style.transform = 'translateX(0)';
+    }, 100);
+    
+    // Remove after 4 seconds
+    setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.transform = 'translateX(100%)';
+        setTimeout(() => {
+            notification.remove();
+        }, 300);
+    }, 4000);
+}
+
+function showError(message) {
+    const content = document.getElementById('recipeContent');
+    content.innerHTML = `
+        <div class="text-center py-8 text-red-600">
+            <i class="fas fa-exclamation-triangle text-2xl mb-4"></i>
+            <p class="text-lg font-semibold mb-2">Failed to process recipe</p>
+            <p class="text-sm text-gray-600 mb-4">${message}</p>
+            <button onclick="closeModal()" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition duration-200">
+                Close
+            </button>
+        </div>
+    `;
+}
+
+function getRecipeForSelectedItems() {
+    // This function can be used for the "Get Recipe for Selected" button
+    getComprehensiveRecipe();
+}
+
+function closeModal() {
+    document.getElementById('recipeModal').classList.add('hidden');
+}
+
+// Initialize with "Any" cuisine selected
+document.addEventListener('DOMContentLoaded', function() {
+    // Set "Any" as default selected cuisine
+    const anyBtn = document.querySelector('button[onclick="setCuisine(\'any\')"]');
+    anyBtn.classList.remove('border-gray-300', 'bg-white', 'text-gray-700');
+    anyBtn.classList.add('border-green-500', 'bg-green-50', 'text-green-700');
+    
+    // Initialize button states
+    updateGenerateButton();
+});
+
+// Close modal when clicking outside
+document.getElementById('recipeModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeModal();
+    }
+});
+</script>
+
+<style>
+.cuisine-btn {
+    transition: all 0.3s ease;
+}
+
+.cuisine-btn:hover {
+    transform: translateY(-2px);
+}
+
+.cuisine-btn:active {
+    transform: translateY(0);
+}
+
+.max-h-90vh {
+    max-height: 90vh;
+}
+
+.item-checkbox:checked {
+    background-color: #10B981;
+    border-color: #10B981;
+}
+</style>
+{% endblock %}

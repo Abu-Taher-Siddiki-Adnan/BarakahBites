@@ -1,0 +1,8 @@
+## Ignore environment files
+*.env
+foodwise/.env
+
+## Python cache and env
+__pycache__/
+venv/
+*.pyc
